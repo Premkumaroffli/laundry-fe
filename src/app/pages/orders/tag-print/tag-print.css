@@ -1,0 +1,144 @@
+.tags-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px;
+    background: #fdfbff;
+}
+
+.tag {
+    width: 40mm;
+    min-height: 55mm;
+    background: white;
+    padding: 1mm;
+    margin: 0 auto 5mm auto;
+    position: relative;
+    overflow: hidden;
+    font-family: 'Inter', sans-serif;
+    color: #000;
+    /* Pure black for thermal */
+    border: 1px solid #f0f0f0;
+    /* Soft border for screen only */
+}
+
+.tag-minimal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+}
+
+.company-header {
+    font-size: 10px;
+    font-weight: 800;
+    margin-bottom: 2mm;
+    text-transform: uppercase;
+}
+
+/* QR and ID String */
+.tag-qr-minimal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 2mm;
+}
+
+.tag-qr-minimal canvas {
+    width: 12mm !important;
+    height: 12mm !important;
+    image-rendering: pixelated;
+    /* Sharp QR for thermal */
+}
+
+.tag-id-string {
+    font-size: 9px;
+    font-weight: 700;
+    margin-top: 1mm;
+}
+
+/* Big Order ID */
+.tag-order-id-big {
+    font-size: 32px;
+    font-weight: 900;
+    line-height: 0.9;
+    margin: 1mm 0;
+    color: #000;
+}
+
+/* Customer Name */
+.tag-customer-name {
+    font-size: 15px;
+    font-weight: 900;
+    margin-bottom: 1.5mm;
+    color: #000;
+}
+
+/* Service Row */
+.tag-service-row {
+    display: flex;
+    justify-content: center;
+    gap: 5mm;
+    font-size: 12px;
+    font-weight: 900;
+    margin-bottom: 1mm;
+    width: 100%;
+}
+
+.service-short {
+    text-transform: uppercase;
+}
+
+/* Item Name */
+.tag-item-name {
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 1.5mm;
+}
+
+/* Date */
+.tag-date {
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* Separator */
+.tag-separator-dashed {
+    width: 90%;
+    margin-top: 2mm;
+    border-bottom: 1px dashed #000;
+}
+
+@media print {
+    @page {
+        margin: 0;
+        size: auto;
+        /* Thermal printer handles length */
+    }
+
+    body {
+        margin: 0;
+        padding: 0;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .tags-container {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: white !important;
+    }
+
+    .tag {
+        page-break-after: always;
+        border: none !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 100% !important;
+        padding: 2mm 0 !important;
+    }
+}

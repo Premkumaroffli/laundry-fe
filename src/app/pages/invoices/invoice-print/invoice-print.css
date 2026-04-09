@@ -1,0 +1,37 @@
+@media print {
+    @page {
+        margin: 0;
+        size: A4;
+    }
+
+    body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white;
+    }
+
+    .no-print {
+        display: none !important;
+    }
+
+    .invoice-content {
+        box-shadow: none !important;
+        width: 210mm !important;
+        /* Standard A4 Width */
+        height: 297mm !important;
+        /* Standard A4 Height */
+        margin: 0 auto !important;
+        padding: 0 !important;
+        overflow: hidden;
+        page-break-after: always;
+    }
+}
+
+/* Screen visibility for the containers */
+.print-thead {
+    display: table-header-group;
+}
+
+.print-tfoot {
+    display: table-footer-group;
+}

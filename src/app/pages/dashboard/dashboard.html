@@ -1,0 +1,291 @@
+<div class="dashboard-container p-4">
+    <div class="dashboard-header mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div class="welcome-section">
+            <h1 class="text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight">Welcome back, {{
+                user?.username|| 'User' }}!</h1>
+        </div>
+        <div class="actions flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+            <!-- Global Timeframe Toggle -->
+            <div
+                class="flex space-x-1 bg-gray-100 p-1 rounded-xl shadow-inner border border-gray-200/50 w-full sm:w-auto">
+                <button (click)="activeTab = 'today'" [class.bg-white]="activeTab === 'today'"
+                    [class.shadow-md]="activeTab === 'today'" [class.text-indigo-600]="activeTab === 'today'"
+                    class="flex-1 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all duration-300">Today</button>
+                <button (click)="activeTab = 'weekly'" [class.bg-white]="activeTab === 'weekly'"
+                    [class.shadow-md]="activeTab === 'weekly'" [class.text-indigo-600]="activeTab === 'weekly'"
+                    class="flex-1 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all duration-300">Weekly</button>
+                <button (click)="activeTab = 'monthly'" [class.bg-white]="activeTab === 'monthly'"
+                    [class.shadow-md]="activeTab === 'monthly'" [class.text-indigo-600]="activeTab === 'monthly'"
+                    class="flex-1 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all duration-300">Monthly</button>
+                <button (click)="activeTab = 'yearly'" [class.bg-white]="activeTab === 'yearly'"
+                    [class.shadow-md]="activeTab === 'yearly'" [class.text-indigo-600]="activeTab === 'yearly'"
+                    class="flex-1 sm:px-5 py-2 text-xs sm:text-sm font-bold rounded-lg transition-all duration-300">Yearly</button>
+            </div>
+
+            <div class="hidden md:block h-8 w-px bg-gray-200"></div>
+
+            <!-- <div class="flex gap-2 w-full sm:w-auto">
+                <button (click)="downloadCSV('orders')"
+                    class="flex-1 flex items-center justify-center gap-2 bg-indigo-600 text-white px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition font-medium shadow-sm text-sm">
+                    <i class='bx bx-download'></i> Orders
+                </button>
+                <button (click)="downloadCSV('customers')"
+                    class="flex-1 flex items-center justify-center gap-2 bg-white text-gray-700 border border-gray-200 px-4 py-2.5 rounded-lg hover:bg-gray-50 transition font-medium shadow-sm text-sm">
+                    <i class='bx bx-download'></i> Customers
+                </button>
+            </div> -->
+        </div>
+    </div>
+
+    @if (isLoading) {
+    <div class="flex justify-center p-24">
+        <div class="animate-spin rounded-full h-16 w-16 border-4 border-indigo-100 border-b-indigo-600"></div>
+    </div>
+    } @else if (stats) {
+    <!-- KPIS bound to activeTab -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div
+            class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-default">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl"><i class='bx bxs-washer text-2xl'></i></div>
+                <!-- <div
+                    [class]="(stats.orders_growth >= 0 ? 'text-green-500 bg-green-50' : 'text-red-500 bg-red-50') + ' text-xs font-bold px-2 py-1 rounded-full'">
+                    {{ stats.orders_growth >= 0 ? '+' : '' }}{{ stats.orders_growth }}%
+                </div> -->
+            </div>
+            <div class="text-3xl font-bold text-gray-900">{{ stats.period_stats[activeTab].orders }}</div>
+            <div class="text-sm text-gray-500 font-medium">Orders ({{ activeTab | titlecase }})</div>
+        </div>
+        <div
+            class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-default">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 bg-green-50 text-green-600 rounded-xl"><i class='bx bx-rupee text-2xl'></i></div>
+                <div
+                    [class]="(stats.revenue_growth >= 0 ? 'text-green-500 bg-green-50' : 'text-red-500 bg-red-50') + ' text-xs font-bold px-2 py-1 rounded-full'">
+                    {{ stats.revenue_growth >= 0 ? '+' : '' }}{{ stats.revenue_growth }}%
+                </div>
+            </div>
+            <div class="text-3xl font-bold text-gray-900">₹{{ stats.period_stats[activeTab].revenue }}</div>
+            <div class="flex items-center justify-between mt-1">
+                <div class="text-[10px] text-gray-400 font-black uppercase tracking-widest">Payments Received ({{
+                    activeTab | titlecase }})</div>
+                <div class="text-[10px] text-orange-500 font-bold">Pending: ₹{{
+                    stats.period_stats[activeTab].pending_revenue }}</div>
+            </div>
+        </div>
+        <div
+            class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-default">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 bg-orange-50 text-orange-500 rounded-xl"><i class='bx bxs-time-five text-2xl'></i></div>
+                <div class="text-orange-500 bg-orange-50 text-xs font-bold px-2 py-1 rounded-full">Period Active</div>
+            </div>
+            <div class="text-3xl font-bold text-gray-900">{{ stats.period_stats[activeTab].active }}</div>
+            <div class="text-sm text-gray-500 font-medium">Active Orders</div>
+        </div>
+        <div
+            class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md transition cursor-default">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 bg-blue-50 text-blue-500 rounded-xl"><i class='bx bxs-user-detail text-2xl'></i></div>
+                <div
+                    [class]="(stats.customer_growth >= 0 ? 'text-green-500 bg-green-50' : 'text-red-500 bg-red-50') + ' text-xs font-bold px-2 py-1 rounded-full'">
+                    {{ stats.customer_growth >= 0 ? '+' : '' }}{{ stats.customer_growth }}%
+                </div>
+            </div>
+            <div class="text-3xl font-bold text-gray-900">{{ stats.period_stats[activeTab].customers }}</div>
+            <div class="text-sm text-gray-500 font-medium">New Customers ({{ activeTab | titlecase }})</div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 xl:grid-cols-3 gap-8 mb-8">
+        <!-- Order Overview (Listwise) -->
+        <div class="xl:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="font-bold text-gray-900 text-xl tracking-tight">Order Activity ({{ activeTab | titlecase
+                        }})</h3>
+                    <p class="text-sm text-gray-400">Detailed listwise order tracking</p>
+                </div>
+
+                <button (click)="router.navigate(['/laundry/orders/new'])"
+                    class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 text-sm font-medium rounded-lg transition-all shadow-lg shadow-indigo-100">
+                    <i class='bx bx-plus-circle text-lg'></i>
+                    <span> Create New Order</span>
+                </button>
+
+            </div>
+
+            <!-- Table Implementation -->
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead>
+                        <tr
+                            class="text-[11px] font-bold text-gray-400 uppercase tracking-[0.1em] border-b border-gray-50">
+                            <th class="pb-4">Order ID</th>
+                            <th class="pb-4">Customer</th>
+                            <th class="pb-4">Date</th>
+                            <th class="pb-4 text-right">Amount</th>
+                            <th class="pb-4 text-center">Payment</th>
+                            <th class="pb-4 text-right">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @for (order of (activeTab === 'today' ? stats.today_orders : (activeTab === 'weekly' ?
+                        stats.weekly_orders : (activeTab === 'monthly' ? stats.monthly_orders : stats.yearly_orders)));
+                        track order.id) {
+                        <tr class="group hover:bg-gray-50/50 transition-colors">
+                            <td class="py-4">
+                                <span class="font-mono font-bold text-gray-900">#ORD-{{ order.id }}</span>
+                            </td>
+                            <td class="py-4">
+                                <div class="font-semibold text-gray-700">{{ order.customer_name }}</div>
+                            </td>
+                            <td class="py-4 text-sm text-gray-500">
+                                {{ order.created_at | date:'dd MMM, yyyy' }}
+                            </td>
+                            <td class="py-4 text-right font-bold text-gray-900">₹{{ order.total_price }}</td>
+                            <td class="py-4 text-center">
+                                <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full border"
+                                    [class.text-green-600]="order.payment_status === 'paid'"
+                                    [class.bg-green-50]="order.payment_status === 'paid'"
+                                    [class.border-green-100]="order.payment_status === 'paid'"
+                                    [class.text-red-500]="order.payment_status !== 'paid'"
+                                    [class.bg-red-50]="order.payment_status !== 'paid'"
+                                    [class.border-red-100]="order.payment_status !== 'paid'">
+                                    {{ order.payment_status }}
+                                </span>
+                            </td>
+                            <td class="py-4 text-right">
+                                <span class="text-[10px] font-extrabold uppercase px-2 py-1 rounded inline-block"
+                                    [class.text-yellow-600]="order.status === 'processing'"
+                                    [class.bg-yellow-50]="order.status === 'processing'"
+                                    [class.text-gray-500]="order.status === 'pending'"
+                                    [class.bg-gray-100]="order.status === 'pending'"
+                                    [class.text-blue-600]="order.status === 'ready'"
+                                    [class.bg-blue-50]="order.status === 'ready'"
+                                    [class.text-green-600]="order.status === 'delivered'"
+                                    [class.bg-green-50]="order.status === 'delivered'">
+                                    <div class="flex items-center gap-1">
+                                        @if (order.status === 'processing') { <i
+                                            class='bx bx-loader-alt animate-spin'></i> }
+                                        @if (order.status === 'pending') { <i class='bx bx-time-five'></i> }
+                                        @if (order.status === 'ready') { <i class='bx bx-check-double'></i> }
+                                        @if (order.status === 'delivered') { <i class='bx bxs-truck'></i> }
+                                        <span>{{ order.status }}</span>
+                                    </div>
+                                </span>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="5" class="py-12 text-center text-gray-400 italic">No orders recorded for this
+                                period.</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Customers (Side list like the image) -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">
+            <div class="relative z-10">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h3 class="font-bold text-gray-900 text-xl tracking-tight">Recent Customers</h3>
+                        <p class="text-sm text-gray-400">Newly joined members</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button (click)="router.navigate(['/laundry/customers'], { queryParams: { action: 'add' } })"
+                            class="flex items-center gap-1 bg-indigo-50 text-indigo-600 px-2 py-1 rounded-md hover:bg-indigo-100 transition text-[10px] font-bold">
+                            <i class='bx bx-plus'></i> Add
+                        </button>
+                        <a class="text-indigo-600 text-xs font-bold hover:underline" routerLink="/laundry/customers">See all</a>
+                    </div>
+
+                </div>
+                <div class="space-y-6">
+                    @for (cust of stats.recent_customers; track cust.id) {
+                    <div class="flex items-center justify-between group">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                                <i class='bx bxs-user text-xl'></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-bold text-gray-800 truncate">{{ cust.name }}</div>
+                                <div class="text-[11px] text-gray-400 truncate">{{ cust.phone }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    } @empty {
+                    <div class="py-12 text-center text-gray-400 italic text-sm">No customers yet.</div>
+                    }
+                </div>
+            </div>
+            <!-- Decorative Background Icon -->
+            <div class="absolute -right-6 -bottom-6 text-gray-50 opacity-10 rotate-12">
+                <i class='bx bxs-user-detail text-[120px]'></i>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Recent Invoices (Orders) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center bg-gray-50/30">
+                <div>
+                    <h3 class="font-bold text-gray-900">Recent Invoices</h3>
+                    <p class="text-xs text-gray-400">Latest transactions registered</p>
+                </div>
+                <button (click)="downloadCSV('orders')"
+                    class="text-indigo-600 hover:bg-indigo-50 p-2 rounded-lg transition">
+                    <i class='bx bx-download text-lg'></i>
+                </button>
+            </div>
+            <div class="divide-y divide-gray-50">
+                @for (order of stats.recent_invoices; track order.id) {
+                <div class="p-4 hover:bg-gray-50 transition flex justify-between items-center">
+                    <div class="flex items-center gap-4">
+                        <div class="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-500">
+                            <i class='bx bx-file'></i>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="font-bold text-gray-900 text-sm font-mono tracking-tighter truncate">#INV-{{
+                                order.id }}
+                            </div>
+                            <div class="text-xs text-gray-500 truncate">{{ order.customer_name }}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-bold text-gray-900 text-sm">₹{{ order.total_price }}</div>
+                        <div class="text-[10px] uppercase font-bold tracking-wider"
+                            [class.text-green-600]="order.payment_status === 'paid'"
+                            [class.text-red-500]="order.payment_status !== 'paid'">
+                            {{ order.payment_status }}
+                        </div>
+                    </div>
+                </div>
+                } @empty {
+                <div class="p-12 text-center text-gray-400 text-sm">No invoices found.</div>
+                }
+            </div>
+        </div>
+
+        <!-- Another Card (e.g. Services summary or placeholder) -->
+        <div class="bg-indigo-600 rounded-2xl shadow-sm p-8 text-white relative overflow-hidden">
+            <div class="relative z-10">
+                <h3 class="text-2xl font-bold mb-2">Grow your business</h3>
+                <p class="text-indigo-100 text-sm mb-6 max-w-[240px]">Download your monthly performance report to track
+                    your growth and customer engagement.</p>
+                <button (click)="downloadCSV('orders')"
+                    class="bg-white text-indigo-600 px-6 py-3 rounded-xl font-bold hover:bg-indigo-50 transition shadow-lg">
+                    Get Full Report
+                </button>
+            </div>
+            <div class="absolute -right-12 -bottom-12 opacity-10 scale-150 rotate-12">
+                <i class='bx bxs-chart text-[160px]'></i>
+            </div>
+        </div>
+    </div>
+    }
+</div>

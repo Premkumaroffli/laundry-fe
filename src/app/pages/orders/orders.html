@@ -1,0 +1,196 @@
+<div class="page-container p-6 animate-fade-in">
+    <!-- Header & Quick Stats -->
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Orders</h1>
+            <p class="text-gray-500 text-sm">Track and manage laundry orders</p>
+        </div>
+
+        <div
+            class="flex flex-wrap items-center gap-3 bg-white p-2 rounded-2xl shadow-sm border border-gray-100 w-full lg:w-auto">
+            <!-- Quick Periods -->
+            <div class="flex bg-gray-50 p-1 rounded-xl gap-1">
+                @for (p of ['today', 'week', 'month', 'year']; track p) {
+                <button (click)="setPeriod(p)" [class.bg-white]="filters.period === p"
+                    [class.text-indigo-600]="filters.period === p" [class.shadow-sm]="filters.period === p"
+                    class="px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all text-gray-400 hover:text-indigo-500">
+                    {{ p }}
+                </button>
+                }
+            </div>
+
+            <div class="h-8 w-px bg-gray-100 mx-2 hidden xl:block"></div>
+
+            <!-- Custom Date Range -->
+            <div class="flex items-center gap-2">
+                <input type="date" [(ngModel)]="filters.start_date" (change)="loadOrders()"
+                    class="pl-3 pr-3 py-1.5 bg-gray-50 border-none rounded-xl text-xs font-bold text-gray-700 focus:ring-2 focus:ring-indigo-100 outline-none w-32">
+                <span class="text-gray-300 text-xs font-black">TO</span>
+                <input type="date" [(ngModel)]="filters.end_date" (change)="loadOrders()"
+                    class="pl-3 pr-3 py-1.5 bg-gray-50 border-none rounded-xl text-xs font-bold text-gray-700 focus:ring-2 focus:ring-indigo-100 outline-none w-32">
+            </div>
+
+            <button (click)="loadOrders()" [disabled]="isLoading"
+                class="w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center hover:bg-indigo-700 transition-all shadow-md disabled:bg-indigo-300">
+                <i class='bx' [class.bx-refresh]="!isLoading" [class.bx-loader-alt]="isLoading"
+                    [class.animate-spin]="isLoading"></i>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Desktop Stats -->
+    <div class="flex flex-col md:flex-row  justify-between gap-6 mb-8">
+
+        <div class="flex flex-row w-full md:w-[80%] gap-2">
+            <div
+                class="bg-white py-6 px-8 flex flex-col gap-2 items-start justify-start rounded-2xl shadow-sm border border-gray-100">
+                <div class="text-xs font-semibold text-gray-400 uppercase mb-1">Total Orders</div>
+                <div class="text-2xl font-bold text-gray-900">{{ totalOrders }}</div>
+            </div>
+            <div
+                class="bg-indigo-50 py-6 px-8 flex flex-col gap-2 items-start justify-start rounded-2xl border border-indigo-100">
+                <div class="text-xs font-semibold text-indigo-400 uppercase mb-1">Pending</div>
+                <div class="text-2xl font-bold text-indigo-600">{{ pendingCount }}</div>
+            </div>
+        </div>
+
+        <a routerLink="/laundry/orders/new"
+            class="flex items-center h-10 flex self-end md:w-[20%] gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 text-sm font-medium rounded-xl transition-all shadow-lg shadow-indigo-100 uppercase tracking-widest ml-auto">
+            <i class='bx bx-plus-circle text-lg'></i>
+            <span>Create New Order</span>
+        </a>
+    </div>
+
+    <!-- Orders Table (Desktop) -->
+    <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-50/50">
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Order ID</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Amount</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">
+                        Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @for (order of orders; track order.id) {
+                <tr class="hover:bg-gray-50/50 transition-colors">
+                    <td class="px-6 py-4 font-mono text-sm text-indigo-600">#ORD-{{ order.id }}</td>
+                    <td class="px-6 py-4">
+                        <div class="text-sm font-semibold text-gray-900">{{ order.customer_name }}</div>
+                        <div class="text-xs text-gray-400">{{ order.order_date | date:'short' }}</div>
+                    </td>
+                    <td class="px-6 py-4 text-sm font-bold text-gray-900">₹{{ order.total_price }}</td>
+                    <td class="px-6 py-4">
+                        <span [class]="'px-3 py-1 rounded-full text-xs font-semibold ' + getStatusClass(order.status)">
+                            {{ order.status | titlecase }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <!-- WhatsApp Action -->
+                            <button (click)="notifyCustomer(order)" title="Notify via WhatsApp"
+                                class="p-2 text-green-500 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors">
+                                <i class='bx bxl-whatsapp text-xl'></i>
+                            </button>
+                            <!-- Print Action -->
+                            <button (click)="printInvoice(order)" title="Print Invoice"
+                                class="p-2 text-gray-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors">
+                                <i class='bx bx-printer text-xl'></i>
+                            </button>
+                            <!-- Print Tags Action -->
+                            <button (click)="printTags(order)" title="Print Item Tags"
+                                class="p-2 text-gray-400 hover:text-orange-600 rounded-lg hover:bg-orange-50 transition-colors">
+                                <i class='bx bx-barcode-reader text-xl'></i>
+                            </button>
+
+                            <!-- Complete Action -->
+                            @if (order.status !== 'delivered' && order.status !== 'cancelled') {
+                            <button (click)="markAsComplete(order)" title="Mark as Complete"
+                                class="p-2 text-green-500 hover:text-green-700 hover:bg-green-50 rounded-lg transition-colors">
+                                <i class='bx bx-check-circle text-xl'></i>
+                            </button>
+                            }
+                            <!-- Edit Action -->
+                            <a [routerLink]="['/laundry/orders/edit', order.id]" title="Edit Order"
+                                class="p-2 text-gray-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors">
+                                <i class='bx bx-edit text-xl'></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-gray-400">
+                        <i class='bx bx-receipt text-6xl mb-4'></i>
+                        <p>No orders found. Create your first laundry order!</p>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Orders Card List (Mobile) -->
+    <div class="block md:hidden space-y-4">
+        @for (order of orders; track order.id) {
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 active:scale-95 transition-transform">
+            <div class="flex justify-between items-start mb-3">
+                <span class="font-mono text-xs text-indigo-600">#ORD-{{ order.id }}</span>
+                <span
+                    [class]="'px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ' + getStatusClass(order.status)">
+                    {{ order.status }}
+                </span>
+            </div>
+
+            <div class="mb-4">
+                <div class="text-base font-bold text-gray-900">{{ order.customer_name }}</div>
+                <div class="text-xs text-gray-400">{{ order.order_date | date:'medium' }}</div>
+            </div>
+
+            <div class="flex justify-between items-center pt-3 border-t border-gray-50">
+                <div>
+                    <div class="text-[10px] text-gray-400 font-bold uppercase">Amount</div>
+                    <div class="text-lg font-black text-gray-900">₹{{ order.total_price }}</div>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <!-- Notify -->
+                    <button (click)="notifyCustomer(order)" class="p-2 text-green-600 bg-green-50 rounded-lg">
+                        <i class='bx bxl-whatsapp'></i>
+                    </button>
+
+                    <!-- Print Invoice -->
+                    <button (click)="printInvoice(order)" class="p-2 text-indigo-600 bg-indigo-50 rounded-lg">
+                        <i class='bx bx-printer'></i>
+                    </button>
+
+                    <!-- Print Tags -->
+                    <button (click)="printTags(order)" class="p-2 text-orange-600 bg-orange-50 rounded-lg">
+                        <i class='bx bx-barcode-reader'></i>
+                    </button>
+
+                    @if (order.status !== 'delivered' && order.status !== 'cancelled') {
+                    <button (click)="markAsComplete(order)" class="p-2 text-green-600 bg-green-50 rounded-lg">
+                        <i class='bx bx-check-circle'></i>
+                    </button>
+                    }
+
+                    <a [routerLink]="['/laundry/orders/edit', order.id]"
+                        class="flex items-center gap-1 text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-2 rounded-lg">
+                        <span>Details</span>
+                        <i class='bx bx-chevron-right'></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        } @empty {
+        <div class="py-12 text-center text-gray-400">
+            <i class='bx bx-receipt text-6xl mb-4'></i>
+            <p>No orders found.</p>
+        </div>
+        }
+    </div>
+</div>

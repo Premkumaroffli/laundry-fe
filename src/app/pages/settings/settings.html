@@ -1,0 +1,86 @@
+<div class="page-container p-6 animate-fade-in max-w-4xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-2xl font-bold text-gray-900">Company Settings</h1>
+        <p class="text-gray-500 text-sm">Manage business details for invoices and reports</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+
+        <form #form="ngForm" (ngSubmit)="saveSettings()" class="p-6 md:p-8 space-y-6">
+
+            <div class="space-y-6" ngModelGroup="settings">
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <app-text-input label="Company Name" placeholder="e.g. Wash & Fold Co."
+                        [(ngModel)]="companySettings.name" name="name" [required]="true"></app-text-input>
+                    <app-text-input label="Tax ID / GSTIN" placeholder="e.g. 27ABCDE1234F1Z5"
+                        [(ngModel)]="companySettings.tax_id" name="tax_id"></app-text-input>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <app-text-input label="Phone Number" placeholder="+91..." [(ngModel)]="companySettings.phone"
+                        name="phone"></app-text-input>
+                    <app-text-input label="Email Address" type="email" placeholder="contact@company.com"
+                        [(ngModel)]="companySettings.email" name="email"></app-text-input>
+                    <app-text-input label="Website" placeholder="https://..." [(ngModel)]="companySettings.website"
+                        name="website"></app-text-input>
+                </div>
+
+                <app-textarea-input label="Company Address" placeholder="Full business address..."
+                    [(ngModel)]="companySettings.address" name="address" [rows]="3"></app-textarea-input>
+
+                <!-- Shop Location Map -->
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Shop Location (for delivery
+                        calculation)</label>
+
+                    <!-- Search Box -->
+                    <div class="relative mb-2">
+                        <input type="text" #locationSearch (keyup.enter)="searchLocation(locationSearch.value)"
+                            class="w-full pl-9 pr-10 py-2 bg-white border border-gray-200 rounded-lg text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all placeholder:text-gray-400"
+                            placeholder="Search location...">
+                        <i class='bx bx-search absolute left-3 top-2.5 text-gray-400'></i>
+                        <button type="button" (click)="searchLocation(locationSearch.value)"
+                            class="absolute right-2 top-1.5 p-1 text-indigo-600 hover:bg-indigo-50 rounded-md transition-colors">
+                            <i class='bx bx-right-arrow-alt'></i>
+                        </button>
+                    </div>
+
+                    <div class="h-64 w-full rounded-xl overflow-hidden border border-gray-200 relative z-0">
+                        <div id="map" class="h-full w-full"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <app-text-input label="Latitude" [(ngModel)]="companySettings.latitude" name="latitude"
+                            [readonly]="true"></app-text-input>
+                        <app-text-input label="Longitude" [(ngModel)]="companySettings.longitude" name="longitude"
+                            [readonly]="true"></app-text-input>
+                    </div>
+                </div>
+
+                <app-text-input label="Logo URL" placeholder="https://..." [(ngModel)]="companySettings.logo_url"
+                    name="logo_url"></app-text-input>
+
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-gray-700">Business Time Zone</label>
+                    <select [(ngModel)]="companySettings.timezone" name="timezone"
+                        class="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none transition-all">
+                        <option *ngFor="let tz of timezones" [value]="tz">{{ tz }}</option>
+                    </select>
+                    <p class="text-[11px] text-gray-400">Used for consistent date and time display on tags and invoices
+                    </p>
+                </div>
+            </div>
+
+            <div class="pt-6 border-t border-gray-100 flex justify-end">
+                <button type="submit" [disabled]="form.invalid || isSaving"
+                    class="px-6 py-2.5 bg-indigo-600 text-white font-medium rounded-xl hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-200 disabled:opacity-50 flex items-center gap-2">
+                    @if (isSaving) {
+                    <i class='bx bx-loader-alt animate-spin'></i>
+                    }
+                    <span>{{ isSaving ? 'Saving Changes...' : 'Save Settings' }}</span>
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>

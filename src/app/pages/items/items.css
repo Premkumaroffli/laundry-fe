@@ -1,0 +1,122 @@
+/* Items Page Premium Redesign */
+.page-container {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Glassmorphism Cards */
+.glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+}
+
+/* Modern Table Styles */
+.items-table {
+    width: 100%;
+    border-spacing: 0 8px;
+    border-collapse: separate;
+}
+
+.items-table tr {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.items-table tbody tr {
+    background: white;
+}
+
+.items-table tbody tr:hover {
+    transform: translateY(-2px) scale(1.005);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.05);
+    z-index: 10;
+}
+
+.items-table td {
+    padding: 1.25rem 1.5rem;
+}
+
+.items-table td:first-child {
+    border-top-left-radius: 16px;
+    border-bottom-left-radius: 16px;
+}
+
+.items-table td:last-child {
+    border-top-right-radius: 16px;
+    border-bottom-right-radius: 16px;
+}
+
+/* Filter Toggles */
+.filter-btn {
+    transition: all 0.3s ease;
+}
+
+.filter-btn.active {
+    background: white;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+}
+
+/* Status Badges */
+.status-badge {
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.status-active {
+    background: #ecfdf5;
+    color: #059669;
+    border: 1px solid #d1fae5;
+}
+
+.status-inactive {
+    background: #fef2f2;
+    color: #dc2626;
+    border: 1px solid #fee2e2;
+}
+
+/* Search Bar Glow */
+.search-container:focus-within {
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+    border-color: #818cf8;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-up {
+    animation: fadeInUp 0.5s ease-out forwards;
+}
+
+/* Inline Price Input Styles */
+.inline-price-input::-webkit-outer-spin-button,
+.inline-price-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.inline-price-input {
+    -moz-appearance: textfield;
+}
+
+.inline-price-input:hover {
+    @apply cursor-pointer;
+}
+
+.inline-price-input:focus {
+    @apply bg-white shadow-lg shadow-indigo-100/50 scale-105;
+}

@@ -1,0 +1,105 @@
+<div class="print-actions no-print p-6 bg-white border-b sticky top-0 z-50 shadow-sm">
+    <div class="max-w-4xl mx-auto">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-xl font-black text-gray-900">Label Printing Selection</h2>
+            <div class="flex gap-3">
+                <button (click)="router.navigate(['/orders'])"
+                    class="px-4 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl transition-all">
+                    Cancel
+                </button>
+                <button (click)="print()" [disabled]="selectedCount === 0"
+                    class="bg-indigo-600 text-white px-6 py-2 rounded-xl font-bold hover:bg-indigo-700 disabled:opacity-50 shadow-lg shadow-indigo-100 transition-all flex items-center gap-2">
+                    <i class='bx bx-printer'></i> Print {{ selectedCount }} Labels
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 rounded-2xl p-4 border border-gray-100 max-h-[40vh] overflow-y-auto">
+            <div class="flex items-center gap-2 mb-4 px-2">
+                <input type="checkbox" [(ngModel)]="isAllSelected" (change)="toggleAll()" id="select-all"
+                    class="w-5 h-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                <label for="select-all"
+                    class="text-sm font-black text-gray-700 uppercase tracking-widest cursor-pointer">Select All
+                    Labels</label>
+            </div>
+
+            <div class="space-y-6">
+                <div *ngFor="let group of groupedTags"
+                    class="bg-white p-4 rounded-2xl border border-gray-100 shadow-sm">
+                    <div class="flex items-center justify-between mb-4 px-1">
+                        <h3
+                            class="text-xs font-black text-indigo-600 uppercase tracking-widest flex items-center gap-2">
+                            <span class="w-1 h-1 rounded-full bg-indigo-600"></span>
+                            {{ group.serviceName }}
+                        </h3>
+                        <div class="flex items-center gap-2">
+                            <input type="checkbox" [(ngModel)]="group.selected" (change)="toggleGroup(group)"
+                                [id]="'group-' + group.serviceName"
+                                class="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <label [for]="'group-' + group.serviceName"
+                                class="text-[10px] font-black text-gray-400 uppercase cursor-pointer">Select
+                                Group</label>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        <div *ngFor="let tag of group.tags"
+                            class="flex items-center gap-3 p-3 bg-gray-50 rounded-xl border border-transparent hover:border-indigo-200 transition-all cursor-pointer"
+                            (click)="tag.selected = !tag.selected; updateSelection()">
+                            <input type="checkbox" [(ngModel)]="tag.selected" (change)="updateSelection()"
+                                (click)="$event.stopPropagation()"
+                                class="w-4 h-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500">
+                            <div class="min-w-0">
+                                <div class="text-[11px] font-black text-gray-900 truncate uppercase tracking-tight">{{
+                                    tag.itemName }}</div>
+                                <div class="text-[9px] font-bold text-gray-400 uppercase">{{ tag.serviceName }} • {{
+                                    tag.index
+                                    }}/{{ tag.total }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div *ngIf="isLoading" class="text-center p-20">
+    <div class="animate-spin rounded-full h-12 w-12 border-4 border-indigo-100 border-b-indigo-600 mx-auto mb-4"></div>
+    <p class="text-gray-500 font-bold">Preparing labels...</p>
+</div>
+
+<div *ngIf="!isLoading && order" class="tags-container">
+    <div *ngFor="let tag of tags; let i = index" [hidden]="!tag.selected" class="tag" [class.no-print]="!tag.selected">
+        <div class="tag-minimal">
+            <div class="company-header">{{ order.company?.name || 'FASHION' }}</div>
+
+            <!-- QR and ID String -->
+            <!-- <div class="tag-qr-minimal">
+                <canvas [id]="'qrcode-' + i"></canvas>
+                <div class="tag-id-string">{{ order.order_id || order.id }}-{{ tag.total }}-{{ tag.index }}</div>
+            </div> -->
+
+            <!-- Big Order ID -->
+            <div class="tag-order-id-big">{{ order.id }}</div>
+
+            <!-- Customer Name -->
+            <div class="tag-customer-name">{{ order.customer?.name }} - {{ tags.length }}</div>
+
+            <!-- Service and Count -->
+            <div class="tag-service-row">
+                <span class="service-short">{{ tag.serviceName }}</span>
+                <span class="item-count">{{ tag.index }}/{{ tag.total }}</span>
+            </div>
+
+            <!-- Item Name -->
+            <div class="tag-item-name">{{ tag.itemName }}</div>
+
+            <!-- Date -->
+            <div class="tag-date">{{ order.order_date | date:'dd MMM yy EEE':timezone }}</div>
+
+            <!-- Bottom Separator -->
+            <div class="tag-separator-dashed"></div>
+            <div class="tag-item-name">Notes:-</div>
+        </div>
+    </div>
+</div>

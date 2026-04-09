@@ -1,0 +1,79 @@
+<div class="max-w-2xl mx-auto p-6 pb-20">
+    <h1 class="text-2xl font-bold mb-6">Your Profile</h1>
+
+    @if (isLoading) {
+    <div class="text-center py-8">
+        <p class="text-slate-500">Loading profile...</p>
+    </div>
+    }
+
+    @if (!isLoading && user) {
+    <div class="flex flex-col items-center mb-8">
+        <div class="relative w-24 h-24 mb-4">
+            <img [src]="user.profile_picture || 'https://ui-avatars.com/api/?name=' + user.username" alt="Profile"
+                class="w-full h-full rounded-full object-cover border-2 border-slate-100 shadow-sm">
+
+            <label for="avatar-upload"
+                class="absolute bottom-0 right-0 bg-black text-white p-1.5 rounded-full cursor-pointer hover:bg-slate-800 transition shadow-sm">
+                <i class='bx bx-camera'></i>
+            </label>
+            <input type="file" id="avatar-upload" (change)="onFileSelected($event)" class="hidden" accept="image/*">
+        </div>
+        <h2 class="font-semibold text-lg">{{ user.username }}</h2>
+        <p class="text-slate-500 text-sm">{{ user.email }}</p>
+    </div>
+
+    <!-- Messages -->
+    @if (message) {
+    <div class="bg-green-100 text-green-700 p-3 rounded-lg mb-4 text-sm">{{ message }}</div>
+    }
+    @if (error) {
+    <div class="bg-red-100 text-red-700 p-3 rounded-lg mb-4 text-sm">{{ error }}</div>
+    }
+
+    <!-- Form -->
+    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-text-input formControlName="username" label="Username" id="profile-username"
+                placeholder="Username"></app-text-input>
+            <app-text-input formControlName="email" label="Email" type="email" id="profile-email"
+                placeholder="email@example.com"></app-text-input>
+        </div>
+
+        <app-text-input formControlName="full_name" label="Full Name" id="profile-fullname"
+            placeholder="John Doe"></app-text-input>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <app-text-input formControlName="phone" label="Phone" type="tel" id="profile-phone"
+                placeholder="+1 234 567 890"></app-text-input>
+
+            <div class="grid grid-cols-2 gap-4">
+                <app-number-input formControlName="age" label="Age" [min]="1" [max]="120"
+                    id="profile-age"></app-number-input>
+                <app-select-input formControlName="gender" label="Gender" [items]="genders"
+                    id="profile-gender"></app-select-input>
+            </div>
+        </div>
+
+        <app-textarea-input formControlName="bio" label="Bio" id="profile-bio" placeholder="Tell us about yourself..."
+            [rows]="4"></app-textarea-input>
+
+        <!-- <app-file-input formControlName="resume" label="Curriculum Vitae (Optional)" id="profile-resume"
+            accept=".pdf,.doc,.docx" hint="Click or drag PDF/DOC to upload"></app-file-input> -->
+
+        <div class="pt-6">
+            <button type="submit" [disabled]="isSaving || profileForm.invalid"
+                class="w-full bg-black text-white font-medium py-3 rounded-xl hover:bg-slate-800 transition shadow-lg shadow-black/10 disabled:opacity-50 disabled:cursor-not-allowed">
+                @if (!isSaving) {
+                <span>Save Changes</span>
+                } @else {
+                <span class="flex items-center justify-center gap-2">
+                    <i class='bx bx-loader-alt animate-spin'></i>
+                    Saving...
+                </span>
+                }
+            </button>
+        </div>
+    </form>
+    }
+</div>

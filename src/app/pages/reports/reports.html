@@ -1,0 +1,225 @@
+<div class="page-container p-6 animate-fade-in pb-32">
+    <!-- Header & Filter Bar -->
+    <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-6 mb-8">
+        <div>
+            <h1 class="text-3xl font-black text-gray-900 tracking-tight flex items-center gap-3">
+                <i class='bx bx-trending-up text-indigo-600'></i>
+                Reports & Analytics
+            </h1>
+            <p class="text-gray-500 text-sm font-medium">Insights and performance metrics for your laundry business</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 bg-white p-2 rounded-2xl shadow-sm border border-gray-100">
+            <!-- Quick Periods -->
+            <div class="flex bg-gray-50 p-1 rounded-xl gap-1">
+                @for (p of ['today', 'week', 'month', 'year']; track p) {
+                <button (click)="setPeriod(p)" [class.bg-white]="filters.period === p"
+                    [class.text-indigo-600]="filters.period === p" [class.shadow-sm]="filters.period === p"
+                    class="px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all text-gray-400 hover:text-indigo-500">
+                    {{ p }}
+                </button>
+                }
+            </div>
+
+            <div class="h-8 w-px bg-gray-100 mx-2 hidden xl:block"></div>
+
+            <!-- Custom Date Range -->
+            <div class="flex items-center gap-2">
+                <div class="relative group">
+                    <input type="date" [(ngModel)]="filters.start_date" (change)="loadAnalytics()"
+                        class="pl-3 pr-3 py-1.5 bg-gray-50 border-none rounded-xl text-xs font-bold text-gray-700 focus:ring-2 focus:ring-indigo-100 outline-none w-32">
+                </div>
+                <span class="text-gray-300 text-xs font-black">TO</span>
+                <div class="relative group">
+                    <input type="date" [(ngModel)]="filters.end_date" (change)="loadAnalytics()"
+                        class="pl-3 pr-3 py-1.5 bg-gray-50 border-none rounded-xl text-xs font-bold text-gray-700 focus:ring-2 focus:ring-indigo-100 outline-none w-32">
+                </div>
+            </div>
+
+            <button (click)="loadAnalytics()" [disabled]="isLoading"
+                class="ml-2 w-10 h-10 bg-indigo-600 text-white rounded-xl flex items-center justify-center hover:bg-indigo-700 transition-all shadow-md disabled:bg-indigo-300">
+                <i class='bx' [class.bx-refresh]="!isLoading" [class.bx-loader-alt]="isLoading"
+                    [class.animate-spin]="isLoading"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Metric Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Revenue Card -->
+        <div
+            class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 group hover:border-indigo-100 transition-all relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform">
+                <i class='bx bx-rupee text-7xl text-indigo-600'></i>
+            </div>
+            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1">Total Sales</p>
+            <h2 class="text-3xl font-black text-gray-900 mb-2">₹{{ summary.total_revenue | number:'1.0-0' }}</h2>
+            <div class="flex items-center gap-2 text-indigo-600 bg-indigo-50 rounded-lg px-2 py-1 w-fit">
+                <i class='bx bx-check-circle text-xs'></i>
+                <span class="text-[10px] font-bold">₹{{ summary.total_paid | number:'1.0-0' }} Collected</span>
+            </div>
+        </div>
+
+        <!-- Orders Card -->
+        <div
+            class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 group hover:border-orange-100 transition-all relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform">
+                <i class='bx bx-basket text-7xl text-orange-500'></i>
+            </div>
+            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1">Total Orders</p>
+            <h2 class="text-3xl font-black text-gray-900 mb-2">{{ summary.total_orders }}</h2>
+            <div class="flex items-center gap-2 text-orange-500 bg-orange-50 rounded-lg px-2 py-1 w-fit">
+                <i class='bx bx-package text-xs'></i>
+                <span class="text-[10px] font-bold">Orders Total</span>
+            </div>
+        </div>
+
+        <!-- Pending Payment Card -->
+        <div
+            class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 group hover:border-red-100 transition-all relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform">
+                <i class='bx bx-error text-7xl text-red-500'></i>
+            </div>
+            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1">Unpaid Balance</p>
+            <h2 class="text-3xl font-black text-gray-900 mb-2">₹{{ summary.total_unpaid | number:'1.0-0' }}</h2>
+            <div class="flex items-center gap-2 text-red-500 bg-red-50 rounded-lg px-2 py-1 w-fit">
+                <i class='bx bx-pulse text-xs animate-pulse'></i>
+                <span class="text-[10px] font-bold">Needs Attention</span>
+            </div>
+        </div>
+
+        <!-- Collection Rate Card -->
+        <div
+            class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 group hover:border-emerald-100 transition-all relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:scale-110 transition-transform">
+                <i class='bx bx-target-lock text-7xl text-emerald-500'></i>
+            </div>
+            <p class="text-[10px] font-black uppercase text-gray-400 tracking-widest mb-1">Collection Rate</p>
+            <h2 class="text-3xl font-black text-gray-900 mb-2">{{ summary.payment_collection_rate }}%</h2>
+            <div class="w-full bg-gray-100 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div class="bg-emerald-500 h-full transition-all duration-1000"
+                    [style.width.%]="summary.payment_collection_rate"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+        <!-- Sales Trend Chart -->
+        <div class="lg:col-span-2 bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+            <div class="flex justify-between items-center mb-8">
+                <h3 class="font-bold text-lg text-gray-900 flex items-center gap-2">
+                    <i class='bx bx-line-chart text-indigo-600'></i>
+                    Revenue Trend
+                </h3>
+            </div>
+            <div class="h-[350px] relative">
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Service Distribution Chart -->
+        <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg text-gray-900 mb-8 flex items-center gap-2">
+                <i class='bx bx-pie-chart-alt-2 text-indigo-600'></i>
+                Service Share
+            </h3>
+            <div class="h-[300px] relative">
+                <canvas id="serviceChart"></canvas>
+            </div>
+            <div class="mt-6 space-y-3">
+                @for (s of servicePerformance.slice(0, 3); track s.name) {
+                <div class="flex justify-between items-center bg-gray-50/50 p-3 rounded-xl">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 rounded-full bg-indigo-500"></div>
+                        <span class="text-[10px] font-bold text-gray-600 uppercase">{{ s.name }}</span>
+                    </div>
+                    <span class="text-xs font-black text-gray-900">₹{{ s.revenue | number:'1.0-0' }}</span>
+                </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Top Customers Table -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg text-gray-900 mb-6 flex items-center gap-2">
+                <i class='bx bx-trophy text-yellow-500'></i>
+                Top Customers
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left">
+                            <th class="pb-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Name</th>
+                            <th class="pb-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-center">
+                                Orders</th>
+                            <th class="pb-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-right">
+                                Total Spent</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @for (c of topCustomers; track c.name) {
+                        <tr class="group hover:bg-gray-50/50 transition-all">
+                            <td class="py-4">
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="w-8 h-8 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-600 text-[10px] font-black">
+                                        {{ c.name ? c.name.charAt(0) : '?' }}
+                                    </div>
+                                    <span class="text-sm font-bold text-gray-700 leading-none">{{ c.name || 'Unknown'
+                                        }}</span>
+                                </div>
+                            </td>
+                            <td class="py-4 text-center">
+                                <span class="text-xs font-black text-gray-900">{{ c.order_count }}</span>
+                            </td>
+                            <td class="py-4 text-right">
+                                <span class="text-sm font-black text-indigo-600">₹{{ c.total_spent | number:'1.0-0'
+                                    }}</span>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Service Performance Table -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+            <h3 class="font-bold text-lg text-gray-900 mb-6 flex items-center gap-2">
+                <i class='bx bx-bar-chart-alt text-indigo-600'></i>
+                Service Statistics
+            </h3>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="text-left">
+                            <th class="pb-4 text-[10px] font-black uppercase text-gray-400 tracking-widest">Service</th>
+                            <th class="pb-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-center">
+                                Items</th>
+                            <th class="pb-4 text-[10px] font-black uppercase text-gray-400 tracking-widest text-right">
+                                Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-50">
+                        @for (s of servicePerformance; track s.name) {
+                        <tr class="group hover:bg-gray-50/50 transition-all">
+                            <td class="py-4">
+                                <span class="text-sm font-bold text-gray-700 leading-none">{{ s.name }}</span>
+                            </td>
+                            <td class="py-4 text-center">
+                                <span class="text-xs font-black text-gray-900">{{ s.order_count }}</span>
+                            </td>
+                            <td class="py-4 text-right">
+                                <span class="text-sm font-black text-emerald-600">₹{{ s.revenue | number:'1.0-0'
+                                    }}</span>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,464 @@
+<div class="page-container p-6 animate-fade-in pb-32">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+            <div class="flex items-center gap-2 text-indigo-600 mb-1">
+                <a routerLink="/laundry/orders" class="hover:underline flex items-center gap-1 text-sm font-bold">
+                    <i class='bx bx-arrow-back'></i>
+                    Back to Orders
+                </a>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900">{{ isEditing ? 'Edit Order #' + editingId : 'Create New Order'
+                }}</h1>
+            <p class="text-gray-500 text-sm">Fill in the details below to {{ isEditing ? 'update' : 'register' }} a
+                laundry request</p>
+        </div>
+
+        <div class="flex gap-3">
+            <button routerLink="/laundry/orders"
+                class="px-6 py-2.5 border border-gray-200 text-gray-600 font-semibold rounded-xl hover:bg-white transition-all">
+                Cancel
+            </button>
+            <button type="submit" form="orderForm"
+                [disabled]="isSaving || orderForm.invalid || items.length === 0 || hasEmptyServices || orderForm.get('total_price')?.value <= 0"
+                class="px-8 py-2.5 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg flex items-center justify-center gap-2 disabled:opacity-50">
+                @if (isSaving) { <i class='bx bx-loader-alt animate-spin'></i> }
+                <span>{{ isSaving ? 'Processing...' : (isEditing ? 'Update Order' : 'Confirm Order') }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Main Form Grid -->
+    <form id="orderForm" [formGroup]="orderForm" (ngSubmit)="saveOrder()" class="space-y-8">
+        <!-- Customer & Date Section -->
+        <div class="bg-white p-6 rounded-3xl shadow-sm border w-full border-gray-100 flex flex-col md:flex-row gap-2">
+            <div class="flex flex-row justify-center w-full md:w-[85%] items-center gap-2">
+                <div class="flex-grow">
+                    <app-select-input label="Customer" class="w-full" [items]="customers" bindValue="id"
+                        bindLabel="name_phone" formControlName="customer_id" placeholder="Choose a customer..."
+                        [required]="true"></app-select-input>
+                </div>
+                <button type="button" (click)="openCustomerModal()"
+                    class="mb-1 p-2.5 text-indigo-600 rounded-lg transition">
+                    <i class='bx bx-user-plus text-lg'></i>
+                </button>
+            </div>
+
+            <app-date-input label="Delivery Date" [required]="true" class="w-full md:w-[15%]"
+                formControlName="delivery_date"></app-date-input>
+
+            @if (isEditing) {
+            <app-select-input label="Order Status" [items]="statusOptions" formControlName="status"></app-select-input>
+            }
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-10 gap-8">
+            <!-- Left Side: Items & Toggle (70%) -->
+            <div class="lg:col-span-7 space-y-8">
+                <div
+                    class="flex row justify-center items-center gap-2 max-w-[350px] mx-auto mb-6 bg-gray-100 p-1 rounded-xl border border-gray-200 shadow-inner">
+                    @if (isTypeActive('order_per_qty')) {
+                    <button type="button" (click)="setActiveToggle('Qty')" [class.bg-white]="activeToggle === 'Qty'"
+                        [class.text-indigo-600]="activeToggle === 'Qty'" [class.shadow-lg]="activeToggle === 'Qty'"
+                        [class.ring-1]="activeToggle === 'Qty'" [class.ring-indigo-100]="activeToggle === 'Qty'"
+                        class="flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-lg transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-1.5"
+                        [class.text-gray-400]="activeToggle !== 'Qty'"
+                        [class.hover:text-indigo-400]="activeToggle !== 'Qty'">
+                        <i class='bx bx-purchase-tag text-lg'></i>
+                        Qty
+                    </button>
+                    }
+                    @if (isTypeActive('order_per_kg')) {
+                    <button type="button" (click)="setActiveToggle('Kgs')" [class.bg-white]="activeToggle === 'Kgs'"
+                        [class.text-orange-600]="activeToggle === 'Kgs'" [class.shadow-lg]="activeToggle === 'Kgs'"
+                        [class.ring-1]="activeToggle === 'Kgs'" [class.ring-orange-100]="activeToggle === 'Kgs'"
+                        class="flex-1 py-3 text-xs font-black uppercase tracking-widest rounded-lg transition-all duration-300 transform active:scale-95 flex items-center justify-center gap-1.5"
+                        [class.text-gray-400]="activeToggle !== 'Kgs'"
+                        [class.hover:text-orange-400]="activeToggle !== 'Kgs'">
+                        <i class='bx bx-scales text-lg'></i>
+                        Kgs
+                    </button>
+                    }
+                </div>
+
+                <div class="grid grid-cols-1 gap-8 mb-12">
+                    <!-- Order Per Quantity Side -->
+                    @if (activeToggle === 'Qty') {
+                    <div
+                        class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 min-h-[500px] flex flex-col border-b-8 border-b-indigo-500 animate-slide-in-right">
+                        <div class="space-y-4 mb-4 border-b border-gray-50 pb-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-black text-gray-900 flex items-center gap-2">
+                                    <i class='bx bx-purchase-tag text-indigo-600 text-2xl'></i>
+                                    QTY Orders
+                                </h3>
+                                <div class="flex gap-1.5">
+                                    <button type="button" (click)="toggleAllCategories(true)"
+                                        class="w-6 h-6 rounded-lg bg-gray-50 text-gray-400 hover:bg-indigo-50 hover:text-indigo-600 flex items-center justify-center transition-all shadow-sm border border-gray-100"><i
+                                            class='bx bx-expand-alt text-xs'></i></button>
+                                    <button type="button" (click)="toggleAllCategories(false)"
+                                        class="w-6 h-6 rounded-lg bg-gray-50 text-gray-400 hover:bg-red-50 hover:text-red-600 flex items-center justify-center transition-all shadow-sm border border-gray-100"><i
+                                            class='bx bx-collapse-alt text-xs'></i></button>
+                                </div>
+                            </div>
+
+                            <!-- Qty Services Quick Add (Small Tags) -->
+                            @if (getServicesByUnit('qty').length > 0) {
+                            <div class="flex flex-wrap gap-2">
+                                @for (service of getServicesByUnit('qty'); track service.id) {
+                                <button type="button" (click)="addServiceFromGrid(service)"
+                                    [class.bg-indigo-600]="activeServiceIdQty == service.id"
+                                    [class.text-white]="activeServiceIdQty == service.id"
+                                    [class.border-indigo-600]="activeServiceIdQty == service.id"
+                                    [class.bg-indigo-50/50]="activeServiceIdQty != service.id"
+                                    [class.border-indigo-100]="activeServiceIdQty != service.id"
+                                    [class.ring-2]="activeServiceIdQty != service.id && isServiceAdded(service.id)"
+                                    [class.ring-indigo-200]="activeServiceIdQty != service.id && isServiceAdded(service.id)"
+                                    class="py-2 px-6 border rounded-full transition-all text-center relative group active:scale-95">
+                                    <div class="text-[13px] font-bold uppercase tracking-tighter truncate">
+                                        {{ service.name }}
+                                    </div>
+                                    @if (activeServiceIdQty != service.id && isServiceAdded(service.id)) {
+                                    <div
+                                        class="absolute -top-1 -right-1 w-2 h-2 bg-indigo-400 rounded-full border border-white">
+                                    </div>
+                                    }
+                                </button>
+                                }
+                            </div>
+                            }
+
+                            <!-- Section Tabs -->
+                            <div class="flex bg-gray-50 p-1 rounded-xl gap-1">
+                                @for (section of ['Men', 'Women', 'Kids', 'Household', 'Institutional', 'Others']; track
+                                section) {
+                                <button type="button" (click)="setQtySection(section)"
+                                    [class.bg-white]="qtySection === section"
+                                    [class.text-indigo-600]="qtySection === section"
+                                    [class.shadow-sm]="qtySection === section"
+                                    class="flex-1 py-2 text-sm font-black uppercase tracking-widest rounded-lg transition-all text-gray-400 hover:text-indigo-500">
+                                    {{ section }}
+                                </button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-6">
+                            <!-- Items Grid (More Compact) -->
+                            @for (cat of getPageCategoriesByType('order_per_qty'); track cat.id) {
+                            @if (getItemsByCategory(cat.id).length > 0) {
+                            <div class="mb-4 last:mb-0">
+                                <button type="button" (click)="toggleCategory(cat.id)"
+                                    class="w-full flex items-center justify-between group mb-2 hover:bg-gray-50/50 px-2 py-1 rounded-lg transition-all">
+                                    <h5
+                                        class="text-[11px] font-black uppercase text-gray-400 group-hover:text-indigo-600 transition-colors tracking-widest flex items-center gap-2">
+                                        <i class='bx bx-chevron-right text-indigo-400 transition-transform duration-300'
+                                            [class.rotate-90]="isCategoryExpanded(cat.id)"></i>
+                                        {{ cat.name }}
+                                    </h5>
+                                    <span class="text-[9px] font-black text-gray-200 uppercase tracking-tighter">{{
+                                        getItemsByCategory(cat.id).length }}</span>
+                                </button>
+
+                                @if (isCategoryExpanded(cat.id)) {
+                                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 animate-fade-in">
+                                    @for (item of getItemsByCategory(cat.id); track item.id) {
+                                    <button type="button" (click)="addItemFromGrid(item)"
+                                        class="p-2 bg-gray-50/50 border border-gray-100 rounded-xl hover:bg-white hover:shadow-lg hover:shadow-indigo-100/30 hover:border-indigo-200 transition-all text-center relative group active:scale-95">
+                                        @if (getItemSelectedQty(item.id, 'order_per_qty') > 0) {
+                                        <div
+                                            class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-indigo-600 text-white text-[8px] font-black rounded-full flex items-center justify-center shadow-md z-10 animate-scale-in">
+                                            {{ getItemSelectedQty(item.id, 'order_per_qty') }}
+                                        </div>
+                                        }
+                                        <div class="text-[14px] font-bold text-gray-800 truncate leading-tight">{{
+                                            item.name }}
+                                        </div>
+                                        <div class="text-[11px] font-black text-indigo-500 mt-0.5">
+                                            ₹{{ getItemPrice(item, activeServiceIdQty) }}
+                                        </div>
+                                    </button>
+                                    }
+                                </div>
+                                }
+                            </div>
+                            }
+                            }
+                        </div>
+
+                    </div>
+                    }
+
+                    <!-- Order Per KG Side -->
+                    @if (activeToggle === 'Kgs') {
+                    <div
+                        class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 min-h-[500px] flex flex-col border-b-8 border-b-orange-500 animate-slide-in-left">
+                        <div class="space-y-4 mb-4 border-b border-gray-50 pb-4">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-black text-gray-900 flex items-center gap-2">
+                                    <i class='bx bx-purchase-tag text-orange-600 text-2xl'></i>
+                                    KG Orders
+                                </h3>
+                            </div>
+
+                            <!-- KG Services (Small Tags) -->
+                            @if (getServicesByUnit('kg').length > 0) {
+                            <div class="flex flex-wrap gap-2">
+                                @for (service of getServicesByUnit('kg'); track service.id) {
+                                <button type="button" (click)="addServiceFromGrid(service)"
+                                    [class.bg-orange-600]="activeServiceIdKg == service.id"
+                                    [class.text-white]="activeServiceIdKg == service.id"
+                                    [class.border-orange-600]="activeServiceIdKg == service.id"
+                                    [class.bg-orange-50/30]="activeServiceIdKg != service.id"
+                                    [class.border-orange-100]="activeServiceIdKg != service.id"
+                                    [class.ring-2]="activeServiceIdKg != service.id && isServiceAdded(service.id)"
+                                    [class.ring-orange-200]="activeServiceIdKg != service.id && isServiceAdded(service.id)"
+                                    class="py-2 px-6 border rounded-full transition-all text-center relative group active:scale-95">
+                                    <div class="text-[13px] font-bold uppercase tracking-tighter truncate leading-none">
+                                        {{ service.name }}
+                                    </div>
+                                    @if (activeServiceIdKg != service.id && isServiceAdded(service.id)) {
+                                    <div
+                                        class="absolute -top-1 -right-1 w-2 h-2 bg-orange-400 rounded-full border border-white">
+                                    </div>
+                                    }
+                                </button>
+                                }
+                            </div>
+                            }
+
+                            <!-- Section Tabs (Mirror of Qty) -->
+                            <div class="flex bg-gray-50 p-1 rounded-xl gap-1">
+                                @for (section of ['Men', 'Women', 'Kids', 'Household', 'Institutional', 'Others']; track
+                                section) {
+                                <button type="button" (click)="setKgSection(section)"
+                                    [class.bg-white]="kgSection === section"
+                                    [class.text-orange-600]="kgSection === section"
+                                    [class.shadow-sm]="kgSection === section"
+                                    class="flex-1 py-2 text-sm font-black uppercase tracking-widest rounded-lg transition-all text-gray-400 hover:text-orange-500">
+                                    {{ section }}
+                                </button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 space-y-6">
+                            <!-- Items Grid for KG breakdown (Mirror of Qty) -->
+                            @for (cat of getQtyCategoriesForKg(); track cat.id) {
+                            @if (getItemsByCategory(cat.id).length > 0) {
+                            <div class="mb-4 last:mb-0">
+                                <button type="button" (click)="toggleCategory(cat.id)"
+                                    class="w-full flex items-center justify-between group mb-2 hover:bg-gray-50/50 px-2 py-1 rounded-lg transition-all">
+                                    <h5
+                                        class="text-[10px] font-black uppercase text-gray-400 group-hover:text-orange-600 transition-colors tracking-widest flex items-center gap-2">
+                                        <i class='bx bx-chevron-right text-indigo-400 transition-transform duration-300'
+                                            [class.rotate-90]="isCategoryExpanded(cat.id)"></i>
+                                        {{ cat.name }}
+                                    </h5>
+                                </button>
+
+                                @if (isCategoryExpanded(cat.id)) {
+                                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 animate-fade-in">
+                                    @for (item of getItemsByCategory(cat.id); track item.id) {
+                                    <button type="button" (click)="addItemFromGrid(item, 'order_per_kg')"
+                                        class="p-2 bg-gray-50/50 border border-gray-100 rounded-xl hover:bg-white hover:shadow-lg hover:shadow-orange-100/30 hover:border-orange-200 transition-all text-center relative group active:scale-95">
+                                        @if (getItemSelectedQty(item.id, 'order_per_kg') > 0) {
+                                        <div
+                                            class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-orange-600 text-white text-[8px] font-black rounded-full flex items-center justify-center shadow-md z-10 animate-scale-in">
+                                            {{ getItemSelectedQty(item.id, 'order_per_kg') }}
+                                        </div>
+                                        }
+                                        <div class="text-[12px] font-bold text-gray-800 truncate leading-tight">{{
+                                            item.name
+                                            }}
+                                        </div>
+                                        <div class="text-[9px] font-black text-orange-500 mt-0.5">
+                                            ₹{{ getItemPrice(item, activeServiceIdKg) }}
+                                        </div>
+                                    </button>
+                                    }
+                                </div>
+                                }
+                            </div>
+                            }
+                            }
+                        </div>
+                    </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Right Side: Order Summary (30%) -->
+            <div class="lg:col-span-3">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100 sticky top-6">
+                    <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-50">
+                        <h3 class="font-bold text-lg text-gray-900 flex items-center gap-2">
+                            <i class='bx bx-list-check text-indigo-600 text-2xl'></i>
+                            Order Breakdown
+                        </h3>
+                        <button type="button" (click)="addItem()"
+                            class="flex items-center gap-1.5 text-indigo-600 font-black text-[10px] uppercase tracking-widest hover:translate-x-1 transition-transform">
+                            <span>Manual Line</span>
+                            <i class='bx bx-plus-circle text-lg'></i>
+                        </button>
+                    </div>
+
+                    <div formArrayName="items"
+                        class="space-y-3 max-h-[calc(100vh-350px)] overflow-y-auto px-1 custom-scrollbar">
+                        @for (item of items.controls; track $index; let rowIndex = $index) {
+                        <div [formGroupName]="$index"
+                            class="p-4 bg-white rounded-2xl border border-gray-100 relative group animate-fade-in hover:border-indigo-200 transition-all shadow-sm hover:shadow-md">
+
+                            <button type="button" (click)="removeItem($index)"
+                                class="absolute -right-2 -top-2 w-6 h-6 bg-white text-gray-300 hover:text-red-500 rounded-full shadow-sm border border-gray-100 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100 z-50">
+                                <i class='bx bx-x text-sm'></i>
+                            </button>
+
+                            <div class="space-y-3">
+                                <!-- Row Identity: Item name (Service) -->
+                                <div class="flex flex-col gap-1">
+                                    <div class="flex items-center justify-between">
+                                        <div class="flex items-center gap-2">
+                                            <div class="w-2 h-2 rounded-full"
+                                                [class.bg-indigo-500]="item.get('item_type')?.value === 'order_per_qty'"
+                                                [class.bg-orange-500]="item.get('item_type')?.value === 'order_per_kg'">
+                                            </div>
+                                            <span class="text-sm font-black text-gray-900 leading-tight">
+                                                {{ item.get('item_id')?.value ?
+                                                getItemNameById(item.get('item_id')?.value) :
+                                                getServiceNameById(item.get('service_id')?.value) }}
+                                            </span>
+                                        </div>
+                                        <span
+                                            class="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded">
+                                            {{ getServiceNameById(item.get('service_id')?.value) }}
+                                        </span>
+                                        <!-- <span
+                                            class="text-[8px] font-black uppercase px-2 py-0.5 rounded-full bg-gray-50 text-gray-400 border border-gray-100">
+                                            {{ item.get('item_type')?.value === 'order_per_qty' ? 'Set' : 'Bag' }}
+                                        </span> -->
+                                    </div>
+
+                                    <!-- <div class="flex items-center gap-2 px-4">
+                                        
+                                    </div> -->
+                                </div>
+
+                                <!-- Included Items (Only for KG or if more than 1 item) -->
+                                @if (item.get('item_type')?.value === 'order_per_kg' || !item.get('item_id')?.value) {
+                                <div class="flex flex-wrap gap-1.5 px-4">
+                                    @for (detail of item.get('item_details')?.value; track detail.id) {
+                                    <div
+                                        class="flex items-center gap-1 bg-gray-50 px-2 py-0.5 rounded border border-gray-100 text-[9px] font-bold text-gray-500">
+                                        <span>{{ detail.name }}</span>
+                                        <span class="text-indigo-400">x{{ detail.quantity }}</span>
+                                        <button type="button" (click)="removeItemFromRow(rowIndex, detail.id)"
+                                            class="hover:text-red-400 ml-0.5">
+                                            <i class='bx bx-x'></i>
+                                        </button>
+                                    </div>
+                                    }
+                                </div>
+                                }
+
+                                <!-- Pricing Grid: Compact Row -->
+                                <div
+                                    class="grid grid-cols-3 gap-2 bg-gray-50/50 p-2 rounded-xl border border-gray-50 items-end">
+                                    <div>
+                                        <label
+                                            class="text-[7px] font-black text-gray-400 uppercase mb-1 block tracking-widest">Rate
+                                            (₹)</label>
+                                        <input type="number" formControlName="price"
+                                            (change)="calculateSubtotal($index)"
+                                            class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs font-bold text-gray-700 focus:ring-1 focus:ring-indigo-200 outline-none">
+                                    </div>
+                                    <div>
+                                        <label
+                                            class="text-[7px] font-black text-gray-400 uppercase mb-1 block tracking-widest">
+                                            {{ item.get('item_type')?.value === 'order_per_qty' ? 'Qty' : 'KG' }}
+                                        </label>
+                                        <input type="number" formControlName="quantity"
+                                            (change)="calculateSubtotal($index)"
+                                            class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-xs font-bold text-gray-700 focus:ring-1 focus:ring-indigo-200 outline-none">
+                                    </div>
+                                    <div class="text-right pb-1">
+                                        <div
+                                            class="text-[7px] font-black text-gray-400 uppercase tracking-widest mb-0.5">
+                                            Amount</div>
+                                        <div class="text-xs font-black text-slate-900">₹{{ item.get('subtotal')?.value
+                                            || 0 }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Floating Footer (Desktop/Mobile) -->
+    <div [formGroup]="orderForm"
+        class="fixed bottom-0 left-0 right-0 z-[90] p-4 md:p-6 bg-white/80 backdrop-blur-xl border-t border-gray-100 md:ml-64 shadow-[0_-10px_40px_rgba(0,0,0,0.05)]">
+        <div
+            class="max-w-6xl mx-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 md:gap-6">
+            <!-- Pricing Section (Visible on all screens) -->
+            <div
+                class="flex flex-col md:flex-row items-start md:items-center gap-2 md:gap-4 w-full md:w-auto overflow-x-auto pb-2 md:pb-0">
+                <div class="flex items-center gap-3">
+                    <div
+                        class="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-200 shrink-0 md:w-12 md:h-12 md:rounded-2xl">
+                        <i class='bx bx-receipt text-lg md:text-2xl'></i>
+                    </div>
+                    <div class="shrink-0">
+                        <h3 class="text-[8px] md:text-[10px] font-black uppercase text-gray-400 leading-none mb-1">
+                            Subtotal</h3>
+                        <p class="text-sm md:text-xl font-bold text-gray-700 leading-none">₹{{ subtotal.toFixed(2) }}
+                        </p>
+                    </div>
+
+                    <div class="h-6 w-px bg-gray-100 mx-1 md:h-8 md:mx-2"></div>
+
+                    <div class="shrink-0">
+                        <h3 class="text-[8px] md:text-[10px] font-black uppercase text-gray-400 leading-none mb-1">
+                            Discount</h3>
+                        <div class="flex items-center bg-red-50 border border-red-100 rounded-lg px-2 py-0.5">
+                            <span class="text-[10px] font-bold text-red-400 mr-0.5">- ₹</span>
+                            <input type="number" formControlName="discount" (input)="calculateTotal()"
+                                class="w-14 md:w-20 bg-transparent border-none text-[10px] md:text-sm font-bold text-red-600 outline-none p-0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden md:block h-8 w-px bg-gray-100 mx-2"></div>
+
+                <div class="mt-1 md:mt-0">
+                    <h3 class="text-[8px] md:text-[10px] font-black uppercase text-gray-400 leading-none mb-1">Grand
+                        Total</h3>
+                    <p class="text-xl md:text-3xl font-black text-gray-900 leading-none">₹{{
+                        orderForm.get('total_price')?.value }}</p>
+                </div>
+            </div>
+
+            <div class="flex-1 md:flex-none flex gap-3">
+                <button routerLink="/laundry/orders"
+                    class="flex-1 md:w-40 px-6 py-4 text-gray-500 font-bold hover:bg-gray-50 rounded-2xl transition-all border border-transparent">
+                    Discard
+                </button>
+                <button type="submit" form="orderForm"
+                    [disabled]="isSaving || orderForm.invalid || items.length === 0 || hasEmptyServices || orderForm.get('total_price')?.value <= 0"
+                    class="flex-[2] md:w-64 py-4 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-700 hover:shadow-2xl hover:shadow-indigo-200 transition-all flex items-center justify-center gap-3 disabled:opacity-50">
+                    @if (isSaving) { <i class='bx bx-loader-alt animate-spin'></i> }
+                    <span class="uppercase tracking-widest text-sm">{{ isSaving ? 'Processing...' : (isEditing ? 'Update
+                        Order' : 'Place Order') }}</span>
+                    <i class='bx bx-right-arrow-alt text-xl'></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- External Modals -->
+    <app-customer-modal [isOpen]="showCustomerModal" (close)="closeCustomerModal()"
+        (save)="onCustomerSaved($event)"></app-customer-modal>
+</div>

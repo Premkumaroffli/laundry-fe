@@ -1,0 +1,56 @@
+.page-container {
+    @apply min-h-screen bg-[#f8fafc];
+}
+
+.search-container {
+    @apply relative flex items-center bg-white border border-gray-100 rounded-2xl px-4 py-2.5 transition-all w-full md:w-80;
+    @apply shadow-sm hover:shadow-md focus-within:ring-4 focus-within:ring-indigo-500/10 focus-within:border-indigo-400;
+}
+
+.search-input {
+    @apply w-full bg-transparent border-none text-sm font-medium text-gray-700 focus:ring-0 p-0 ml-2 placeholder:text-gray-400;
+}
+
+/* Card Styling */
+.type-card {
+    @apply bg-white p-6 rounded-3xl border border-gray-100 shadow-sm transition-all relative overflow-hidden flex flex-col;
+    @apply hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-1;
+}
+
+.type-card::before {
+    content: '';
+    @apply absolute top-0 left-0 w-1.5 h-full bg-indigo-500 opacity-0 transition-opacity;
+}
+
+.type-card:hover::before {
+    @apply opacity-100;
+}
+
+.status-badge {
+    @apply px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest;
+}
+
+.status-active {
+    @apply bg-emerald-50 text-emerald-600 border border-emerald-100;
+}
+
+.status-inactive {
+    @apply bg-rose-50 text-rose-600 border border-rose-100;
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-up {
+    animation: fadeInUp 0.5s ease-out forwards;
+}

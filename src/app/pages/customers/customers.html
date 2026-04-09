@@ -1,0 +1,115 @@
+<div class="page-container p-6 animate-fade-in">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Customers</h1>
+            <p class="text-gray-500 text-sm">Manage your client database</p>
+        </div>
+        <div class="flex gap-2">
+            <!-- <button (click)="downloadCSV()"
+                class="flex items-center gap-2 bg-white text-gray-700 border border-gray-200 hover:bg-gray-50 px-3 py-2 text-sm font-medium rounded-lg transition-all shadow-sm">
+                <i class='bx bx-download text-lg'></i>
+                <span>Download CSV</span>
+            </button> -->
+            <button (click)="openModal()"
+                class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 text-sm font-medium rounded-lg transition-all shadow-lg shadow-indigo-200">
+                <i class='bx bx-plus text-lg'></i>
+                <span>Add Customer</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Customers Table (Desktop) -->
+    <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-50/50">
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Customer</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Contact</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Address</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">Joined</th>
+                    <th class="px-6 py-4 text-xs font-semibold text-gray-500 uppercase tracking-wider text-right">
+                        Actions</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+                @for (customer of customers; track customer.id) {
+                <tr class="hover:bg-gray-50/50 transition-colors">
+                    <td class="px-6 py-4">
+                        <div class="flex items-center gap-3">
+                            <div
+                                class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold">
+                                {{ customer.name.charAt(0) }}
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-gray-900">{{ customer.name }}</div>
+                                <div class="text-xs text-gray-400">ID: #{{ customer.id }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">
+                        <div>{{ customer.phone }}</div>
+                        <div class="text-xs text-gray-400">{{ customer.email || 'No email' }}</div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-600">
+                        <div class="max-w-xs truncate">{{ customer.address || 'N/A' }}</div>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                        {{ customer.created_at | date:'mediumDate' }}
+                    </td>
+                    <td class="px-6 py-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <button (click)="openModal(customer)"
+                                class="p-2 text-gray-400 hover:text-indigo-600 rounded-lg hover:bg-indigo-50 transition-colors">
+                                <i class='bx bx-edit text-lg'></i>
+                            </button>
+                            <button (click)="deleteCustomer(customer.id)"
+                                class="p-2 text-gray-400 hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors">
+                                <i class='bx bx-trash text-lg'></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                } @empty {
+                <tr>
+                    <td colspan="5" class="px-6 py-12 text-center text-gray-400">
+                        <i class='bx bx-group text-6xl mb-4'></i>
+                        <p>No customers found. Add your first customer!</p>
+                    </td>
+                </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Customers Card List (Mobile) -->
+    <div class="block md:hidden space-y-3">
+        @for (customer of customers; track customer.id) {
+        <div class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm flex items-center justify-between active:scale-95 transition-transform"
+            (click)="openModal(customer)">
+            <div class="flex items-center gap-3">
+                <div
+                    class="w-12 h-12 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center font-black text-lg">
+                    {{ customer.name.charAt(0) }}
+                </div>
+                <div>
+                    <div class="text-sm font-bold text-gray-900">{{ customer.name }}</div>
+                    <div class="text-xs text-gray-500">{{ customer.phone }}</div>
+                </div>
+            </div>
+            <button class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-full text-indigo-600">
+                <i class='bx bx-chevron-right text-xl'></i>
+            </button>
+        </div>
+        } @empty {
+        <div class="py-12 text-center text-gray-400">
+            <i class='bx bx-group text-6xl mb-4'></i>
+            <p>No customers found.</p>
+        </div>
+        }
+    </div>
+
+    <!-- Shared Modal -->
+    <app-customer-modal [isOpen]="showModal" [customer]="currentCustomer" (close)="closeModal()"
+        (save)="onCustomerSaved($event)">
+    </app-customer-modal>
+</div>
